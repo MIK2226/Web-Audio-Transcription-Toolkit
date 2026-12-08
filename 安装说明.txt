@@ -27,6 +27,8 @@ README.md                完整文档（功能/配置/接口/常见问题）
      可改成任意绝对路径（如 "E:/转写文本"），目录不存在会自动创建。
    - save_txt：true/false，是否默认保存 txt。
    - model："base" 为多语言模型（中英文都行），保持默认即可。
+   - 在脚本面板上改保存目录/开关时，改动写入 config.local.json（本机私有，
+     不进 git），config.json 保持默认即可，无需手改。
 5. 双击 whisper-server\启动Whisper服务.bat：
    - 首次会自动安装 Python 依赖并下载模型，耐心等待。
    - 看到 "Whisper 模型加载成功" 即就绪，保持窗口开启。

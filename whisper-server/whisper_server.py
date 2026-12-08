@@ -10,13 +10,21 @@ app = FastAPI(title="U Campus Helper Whisper Service")
 
 SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(SERVER_DIR, "config.json")
+# 面板改动只写 config.local.json（gitignore），config.json 保持仓库默认值，避免个人路径被提交
+LOCAL_CONFIG_PATH = os.path.join(SERVER_DIR, "config.local.json")
 
-def load_config():
+def read_json(path):
     try:
-        with open(CONFIG_PATH, encoding="utf-8") as f:
-            return json.load(f)
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+def load_config():
+    merged = read_json(CONFIG_PATH)
+    merged.update(read_json(LOCAL_CONFIG_PATH))
+    return merged
 
 config = load_config()
 
@@ -51,11 +59,15 @@ def update_config(payload: dict = Body(...)):
         config["output_dir"] = value
     if "save_txt" in payload:
         config["save_txt"] = bool(payload["save_txt"])
+    local = read_json(LOCAL_CONFIG_PATH)
+    for key in ("output_dir", "save_txt"):
+        if key in payload:
+            local[key] = config[key]
     try:
-        with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-            json.dump(config, f, ensure_ascii=False, indent=2)
+        with open(LOCAL_CONFIG_PATH, "w", encoding="utf-8") as f:
+            json.dump(local, f, ensure_ascii=False, indent=2)
     except OSError as exc:
-        raise HTTPException(status_code=500, detail=f"config.json 写入失败：{exc}")
+        raise HTTPException(status_code=500, detail=f"config.local.json 写入失败：{exc}")
     return {"success": True, "save_txt": bool(config.get("save_txt")), "output_dir": default_output_dir()}
 
 @app.post("/transcribe")
