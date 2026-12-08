@@ -1,0 +1,57 @@
+网页音频转写工具包 · 安装说明
+================================
+
+包内容
+------
+whisper-server\          本地 Whisper 转写服务（Python）
+userscript\
+  AudioTranscribe.user.js 通用网页音频转写脚本 v0.4.0
+README.md                完整文档（功能/配置/接口/常见问题）
+安装说明.txt             本文件（安装速查）
+
+运行环境要求
+------------
+1. Windows + Chrome 浏览器 + Tampermonkey（篡改猴）扩展
+2. Python 3.10 或更高（64位），安装时勾选 "Add to PATH"
+   本包不含 Python，需自行安装：https://www.python.org/downloads/
+3. 网络：首次启动服务需下载 Whisper 模型（约145MB，已配置国内镜像 hf-mirror.com）
+
+安装步骤
+--------
+1. 下载本仓库（Code → Download ZIP）或 git clone，解压到任意目录（路径可含中文）。
+2. 安装 Chrome 和 Tampermonkey 扩展。
+3. 把 userscript\AudioTranscribe.user.js 拖进 Chrome 窗口，
+   在 Tampermonkey 弹出的页面点"安装"。
+4. whisper-server\config.json 默认即可用：
+   - output_dir："transcripts" 表示保存在服务目录下的 transcripts 文件夹，
+     可改成任意绝对路径（如 "E:/转写文本"），目录不存在会自动创建。
+   - save_txt：true/false，是否默认保存 txt。
+   - model："base" 为多语言模型（中英文都行），保持默认即可。
+5. 双击 whisper-server\启动Whisper服务.bat：
+   - 首次会自动安装 Python 依赖并下载模型，耐心等待。
+   - 看到 "Whisper 模型加载成功" 即就绪，保持窗口开启。
+6. 浏览器打开 http://127.0.0.1:8765/health 验证，
+   应返回 {"status":"ok","model":"base"}。
+7. 打开任意有音频的网页，点右下角绿色耳机按钮，
+   面板里点"测试 Whisper 服务"确认链路，再点"转写当前音频"。
+
+使用说明
+--------
+- 一页多条音频时，用面板下拉列表手动挑选，默认自动选正在播放的。
+- 直链音频直接下载转写；blob/加密流会边播边录，需等音频播完。
+- txt 保存开关、保存目录、识别语言都在面板上可改。
+- 首次下载某网站音频时，Tampermonkey 会弹窗询问域名授权，点"总是允许"。
+
+常见问题
+--------
+- 启动报端口占用（10048）：已有一个服务窗口在跑，关掉旧的再启动。
+- 模型下载失败/0字节：确认 bat 里的 HF_ENDPOINT=https://hf-mirror.com 还在；
+  或从旧电脑拷贝 C:\Users\<用户名>\.cache\huggingface\hub 文件夹到新电脑相同位置。
+- 脚本面板不出现：检查 Tampermonkey 和脚本是否启用，刷新页面。
+- 代理软件可能拦截 127.0.0.1，确认代理规则放行本地地址。
+
+更多细节（配置项、服务接口、隐私说明）见 README.md。
+
+安全提醒
+--------
+- 服务仅绑定 127.0.0.1，不要改成 0.0.0.0 或暴露到公网。

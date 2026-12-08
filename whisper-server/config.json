@@ -1,0 +1,5 @@
+{
+  "save_txt": true,
+  "output_dir": "transcripts",
+  "model": "base"
+}
